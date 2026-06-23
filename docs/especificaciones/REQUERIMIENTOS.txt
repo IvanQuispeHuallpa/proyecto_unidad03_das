@@ -1,0 +1,135 @@
+================================================================================
+  SISTEMA DE GESTIÓN ACADÉMICA — REQUERIMIENTOS FUNCIONALES
+================================================================================
+
+--------------------------------------------------------------------------------
+1. SISTEMA (GENERAL)
+--------------------------------------------------------------------------------
+
+   1.1  Interfaz gráfica con ventanas, menús y tablas
+   1.2  Botón "Volver" en cada ventana para regresar a la ventana anterior
+   1.3  Botón "Cerrar sesión" que retorna a la pantalla de login
+   1.4  11 profesores con secciones A/B distribuidas en 60 cursos
+   1.5  100 estudiantes semilla con datos de notas pre-cargados
+   1.6  Persistencia en base de datos local
+   1.7  Tema visual claro profesional
+   1.8  [NUEVO] Tema oscuro / claro intercambiable
+   1.9  [NUEVO] Barra de estado inferior con información de sesión
+   1.10 [NUEVO] Historial de navegación (retroceder/avanzar entre ventanas)
+
+--------------------------------------------------------------------------------
+2. LOGIN Y SEGURIDAD
+--------------------------------------------------------------------------------
+
+   2.1  Autenticación con correo electrónico y contraseña (hash SHA-256)
+   2.2  Usuario por defecto: navi@virtual.upt.pe / 123
+   2.3  CAPTCHA matemático (suma aleatoria de 1–20) con botón ↻ refrescar
+   2.4  Verificación por código de 6 dígitos simulado (se imprime en terminal)
+   2.5  [NUEVO] Validación de dominio de correo (@virtual.upt.pe o @upt.pe)
+   2.6  [NUEVO] Bloqueo temporal tras 3 intentos fallidos de login (30 seg)
+   2.7  [NUEVO] Registro de nuevo usuario con creación de cuenta
+
+--------------------------------------------------------------------------------
+3. MÓDULO ESTUDIANTES
+--------------------------------------------------------------------------------
+
+   3.1  Listado de estudiantes con columnas:
+        Estudiante | Código | Curso | Ciclo | Sección | Profesor | Promedio U{x}
+   3.2  Filtros en cascada: Ciclo → Curso → Profesor (combo anidado)
+   3.3  Selector de unidad a visualizar (U1/U2/U3 según simulación)
+   3.4  Ordenamiento por columna (clic en cabecera, asc/desc)
+   3.5  Coloreado de filas: <12 rojo, >16 verde
+   3.6  Vista detalle del estudiante con:
+        - Datos generales (nombre, código, ciclo)
+        - Lista de cursos que lleva
+        - Notas desglosadas por unidad:
+          Actitudinal (10%) | Procedimental (30%) | Examen (50%) | Promedio
+        - Nombre del profesor como enlace al Módulo Académico
+   3.7  [NUEVO] Búsqueda rápida por nombre o código del estudiante
+   3.8  [NUEVO] Exportar listado visible a CSV
+   3.9  [NUEVO] Mostrar cantidad de matrículas del curso (1.ª, 2.ª, 3.ª vez)
+   3.10 [NUEVO] Indicador visual de estudiantes en riesgo (3+ cursos <12)
+   3.11 [NUEVO] Datos de contacto del alumno (correo, WhatsApp, teléfono)
+
+--------------------------------------------------------------------------------
+4. MÓDULO ACADÉMICO (CONSULTA)
+--------------------------------------------------------------------------------
+
+   4.1  Panel "Sintonizador" con dos modos de visualización:
+        - Ver por Curso
+        - Ver por Docente
+   4.2  Búsqueda con filtrado en tiempo real
+   4.3  Vista por Curso:
+        - Nombre del curso, ciclo
+        - Sección(es) y profesor(es) con enlace a vista docente
+        - Lista de alumnos inscritos con promedio
+   4.4  Vista por Docente:
+        - Nombre del docente
+        - Total de alumnos a su cargo
+        - Tarjetas de cursos asignados (clic → vista curso)
+        - Lista unificada de todos sus alumnos
+   4.5  Navegación cruzada: clic en profesor → vista docente;
+        clic en tarjeta de curso → vista curso
+   4.6  [NUEVO] Exportar lista de alumnos a CSV (por curso o por docente)
+   4.7  [NUEVO] Mostrar estadísticas: promedio general del curso, tasa de aprobados
+
+--------------------------------------------------------------------------------
+5. MÓDULO DESARROLLADOR
+--------------------------------------------------------------------------------
+
+   5.1  Ventana independiente con selector de unidad de simulación (U1/U2/U3)
+   5.2  [NUEVO] Botón para regenerar datos de prueba (re-seed)
+   5.3  [NUEVO] Visor de esquema de base de datos (tablas y columnas)
+   5.4  [NUEVO] Ejecutor de consultas SQL personalizadas
+   5.5  [NUEVO] Respaldo y restauración de la base de datos
+
+--------------------------------------------------------------------------------
+6. BASE DE DATOS
+--------------------------------------------------------------------------------
+
+   6.1  Tabla usuarios: id, email (UNIQUE), password (SHA-256), nombre
+   6.2  Tabla estudiantes: id, nombre, código (UNIQUE), ciclo (I–X)
+   6.3  Tabla cursos: id, nombre, ciclo
+   6.4  Tabla secciones: id, curso_id (FK), sección (A/B), profesor
+   6.5  Tabla notas: id, estudiante_id (FK), seccion_id (FK)
+   6.6  Tabla unidades: id, nota_id (FK), unidad (1/2/3),
+        actitudinal, procedimental, examen, promedio (calculado)
+   6.7  Promedio de unidad = actitudinal×0.10 + procedimental×0.30 + examen×0.50
+   6.8  Cada estudiante pertenece a un solo ciclo y solo cursa materias de ese ciclo
+   6.9  Migraciones automáticas de esquema al iniciar
+   6.10 [NUEVO] Tabla historial_sesiones: id, usuario_id (FK), inicio, fin
+   6.11 [NUEVO] Índices en columnas de búsqueda frecuente (ciclo, profesor, código)
+
+--------------------------------------------------------------------------------
+7. FUNCIONALIDADES A FUTURO
+--------------------------------------------------------------------------------
+
+   7.1  Módulo de Entrevistas:
+        - CRUD de entrevistas programadas
+        - Autocompletar datos del alumno por código
+        - Campos: motivo (combobox), temas a tratar, informe, acuerdos
+        - Derivación y seguimiento entre entrevistas
+        - Generar reporte/PDF del formulario de entrevista
+   7.2  Módulo de Justificaciones:
+        - Alumno crea justificación (curso, motivo, fecha, evidencias)
+        - Tutora revisa, deriva al docente vía correo
+        - Historial con filtros (código, nombre, curso)
+        - Límite de 48h para presentar justificación
+   7.3  Calendario de citas:
+        - Vista de citas pendientes por día
+        - Integración con módulo de entrevistas
+   7.4  Dashboard:
+        - Resumen de estudiantes en riesgo
+        - Categorización de motivos de bajo rendimiento
+        - Citas del día
+   7.5  Reportes:
+        - Generar PDF de ficha del estudiante
+        - Reporte de rendimiento por curso/ciclo
+        - Estadísticas de aprobación/desaprobación
+   7.6  Notificaciones:
+        - Alerta de estudiantes con 3+ cursos reprobados
+        - Recordatorio de citas/entrevistas pendientes
+
+================================================================================
+  FIN DEL DOCUMENTO
+================================================================================

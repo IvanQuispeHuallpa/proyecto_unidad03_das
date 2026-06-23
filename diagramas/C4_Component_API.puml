@@ -1,0 +1,60 @@
+@startuml C4_Component_API
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Component.puml
+LAYOUT_WITH_LEGEND()
+
+Person(tutora, "Tutor/a", "Usuario principal del sistema.")
+
+Container_Boundary(api, "API SISTA") {
+    Component(router_main, "Router Principal", "FastAPI", "Punto de entrada, middlewares (auth, CORS).")
+
+    Component(routes_auth, "Routes Auth", "FastAPI Router", "POST /login, /verify, /logout")
+    Component(routes_acad, "Routes Académico", "FastAPI Router", "GET /estudiantes, /cursos, /profesores")
+    Component(routes_entrev, "Routes Entrevistas", "FastAPI Router", "CRUD /entrevistas")
+    Component(routes_justif, "Routes Justificaciones", "FastAPI Router", "CRUD /justificaciones")
+    Component(routes_admin, "Routes Admin", "FastAPI Router", "GET/POST /usuarios, /bitacora")
+
+    Component(svc_auth, "Auth Service", "Python", "JWT, bcrypt, CAPTCHA, 2FA.")
+    Component(svc_acad, "Académico Service", "Python", "Datos académicos, promedios, clasificación de riesgo.")
+    Component(svc_entrev, "Entrevista Service", "Python", "Lógica de entrevistas.")
+    Component(svc_justif, "Justificación Service", "Python", "Flujo de justificaciones.")
+    Component(svc_email, "Email Service", "Python", "Envío de correos.")
+
+    Component(repo_usr, "Usuario Repo", "Python + asyncpg", "CRUD usuarios.")
+    Component(repo_ent, "Entrevista Repo", "Python + asyncpg", "CRUD entrevistas.")
+    Component(repo_just, "Justificación Repo", "Python + asyncpg", "CRUD justificaciones.")
+
+    Component(client_univ, "University API Client", "Python + httpx", "Adapter a API UPT.")
+    Component(client_cache, "Cache Client", "Python + redis-py", "Wrapper Redis.")
+}
+
+ContainerDb(db, "PostgreSQL", "Base de datos local.")
+ContainerDb(redis, "Redis", "Cache.")
+System_Ext(univ_api, "API Universidad", "Sistema externo UPT.")
+System_Ext(email_svc, "Servicio Correo", "SMTP.")
+
+Rel(router_main, routes_auth, "Monta rutas")
+Rel(router_main, routes_acad, "Monta rutas")
+Rel(router_main, routes_entrev, "Monta rutas")
+Rel(router_main, routes_justif, "Monta rutas")
+Rel(router_main, routes_admin, "Monta rutas")
+
+Rel(routes_auth, svc_auth, "Delega")
+Rel(routes_acad, svc_acad, "Delega")
+Rel(routes_entrev, svc_entrev, "Delega")
+Rel(routes_justif, svc_justif, "Delega")
+Rel(routes_admin, repo_usr, "Gestiona usuarios")
+
+Rel(svc_acad, client_univ, "Obtiene datos")
+Rel(svc_acad, client_cache, "Cachea resultados")
+Rel(svc_entrev, repo_ent, "Persiste")
+Rel(svc_justif, repo_just, "Persiste")
+Rel(svc_justif, svc_email, "Notifica")
+Rel(svc_auth, repo_usr, "Consulta")
+
+Rel(client_univ, univ_api, "HTTP", "REST/JSON")
+Rel(client_cache, redis, "TCP", "redis-py")
+Rel(repo_usr, db, "SQL", "asyncpg")
+Rel(repo_ent, db, "SQL", "asyncpg")
+Rel(repo_just, db, "SQL", "asyncpg")
+Rel(svc_email, email_svc, "SMTP")
+@enduml

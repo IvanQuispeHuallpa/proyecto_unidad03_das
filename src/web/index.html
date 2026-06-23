@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Consulta Académica</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,Segoe UI,sans-serif;background:#f8f9fa;color:#1f2937;height:100vh;display:flex;flex-direction:column}
+header{display:flex;align-items:center;padding:12px 24px;background:#fff;border-bottom:1px solid #e5e7eb;gap:16px}
+header h1{font-size:18px;font-weight:600}
+header select{margin-left:auto;padding:6px 12px;border:1px solid #d1d5db;border-radius:6px;font-size:14px}
+#app{display:flex;flex:1;overflow:hidden}
+#sidebar{width:320px;min-width:320px;background:#fff;border-right:1px solid #e5e7eb;display:flex;flex-direction:column;overflow:hidden}
+#main{flex:1;overflow-y:auto;padding:32px}
+.toggles{display:flex;padding:12px 12px 8px;gap:4px}
+.toggles button{flex:1;padding:8px 4px;border:1px solid #d1d5db;background:#fff;border-radius:6px;cursor:pointer;font-size:13px;transition:all .15s;color:#6b7280}
+.toggles button.active{background:#2563eb;color:#fff;border-color:#2563eb;font-weight:600}
+.toggles button:not(.active):hover{background:#f3f4f6}
+#search-wrap{padding:4px 12px 8px;position:relative}
+#search-wrap input{width:100%;padding:10px 12px 10px 36px;border:1px solid #d1d5db;border-radius:8px;font-size:14px;outline:none;transition:border-color .15s}
+#search-wrap input:focus{border-color:#2563eb;box-shadow:0 0 0 3px rgba(37,99,235,.1)}
+#search-wrap .icon{position:absolute;left:20px;top:50%;transform:translateY(-50%);color:#9ca3af;font-size:16px;pointer-events:none}
+#results{flex:1;overflow-y:auto;padding:0 12px 12px}
+#results .result{padding:10px 12px;border-radius:6px;cursor:pointer;font-size:14px;transition:background .1s;border-bottom:1px solid #f3f4f6}
+#results .result:hover{background:#eff6ff}
+#results .result.selected{background:#dbeafe;font-weight:600}
+#results .result .risk{color:#ef4444;margin-left:4px}
+#results .result .badge{display:inline-block;background:#dbeafe;color:#1e40af;border-radius:12px;padding:1px 8px;font-size:12px;margin-left:6px}
+#results .empty{padding:20px;text-align:center;color:#9ca3af;font-size:14px}
+#detail{max-width:900px}
+#detail .placeholder{text-align:center;padding:80px 20px;color:#9ca3af}
+#detail .placeholder .icon{font-size:48px;margin-bottom:16px}
+#detail .placeholder p{font-size:16px}
+#detail h2{font-size:22px;font-weight:700;margin-bottom:4px}
+#detail .sub{color:#6b7280;font-size:14px;margin-bottom:12px}
+#detail .section-row{display:flex;gap:6px;margin-bottom:4px;font-size:14px;align-items:center}
+#detail .section-row a{color:#2563eb;text-decoration:underline;cursor:pointer}
+#detail .section-row a:hover{color:#1d4ed8}
+#detail hr{margin:16px 0;border:none;border-top:1px solid #e5e7eb}
+#detail h3{font-size:15px;font-weight:600;margin-bottom:8px}
+.course-card{border:1px solid #e5e7eb;border-radius:8px;padding:16px;margin-bottom:12px;background:#fff}
+.course-card h4{font-size:15px;font-weight:600;margin-bottom:8px}
+.course-card .meta{font-size:13px;color:#6b7280;margin-bottom:4px}
+.course-card .meta a{color:#2563eb;text-decoration:underline;cursor:pointer;font-size:13px}
+table{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}
+th{text-align:left;padding:8px 10px;background:#f9fafb;border-bottom:2px solid #e5e7eb;font-weight:600;position:sticky;top:0}
+td{padding:8px 10px;border-bottom:1px solid #f3f4f6}
+tr:hover td{background:#eff6ff}
+.pill{display:inline-block;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600}
+.pill.red{background:#fee2e2;color:#991b1b}
+.pill.yellow{background:#fef3c7;color:#92400e}
+.pill.green{background:#d1fae5;color:#065f46}
+.teacher-card{border:1px solid #e5e7eb;border-radius:8px;padding:12px 16px;margin-bottom:6px;cursor:pointer;transition:box-shadow .15s}
+.teacher-card:hover{box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.teacher-card .name{font-weight:600;font-size:14px}
+.teacher-card .meta{font-size:12px;color:#6b7280}
+</style>
+</head>
+<body>
+<header>
+  <h1>Consulta Académica</h1>
+  <label style="font-size:13px;color:#6b7280">Unidad:</label>
+  <select id="unidadSel">
+    <option value="1">Unidad 1</option>
+    <option value="2">Unidad 2</option>
+    <option value="3">Unidad 3</option>
+  </select>
+</header>
+<div id="app">
+  <div id="sidebar">
+    <div class="toggles">
+      <button data-mode="curso" class="active">Ver por Curso</button>
+      <button data-mode="docente">Ver por Docente</button>
+      <button data-mode="alumno">Ver por Alumno</button>
+    </div>
+    <div id="search-wrap">
+      <span class="icon">&#128269;</span>
+      <input type="text" id="search" placeholder="Buscar curso por nombre o código..." autocomplete="off">
+    </div>
+    <div id="results"></div>
+  </div>
+  <div id="main">
+    <div id="detail">
+      <div class="placeholder">
+        <div class="icon">&#128214;</div>
+        <p>Selecciona un modo y busca para comenzar.</p>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+let mode = "curso"
+let dataCache = { cursos: [], docentes: [], alumnos: [] }
+let currentData = [] // { type, id, label }
+
+function getUnidad() { return parseInt(document.getElementById("unidadSel").value) }
+
+// ── Fetch ──────────────────────────────────────
+async function loadCursos() {
+  const r = await fetch("/api/cursos"); dataCache.cursos = await r.json(); render()
+}
+async function loadDocentes() {
+  const r = await fetch("/api/docentes"); dataCache.docentes = await r.json(); render()
+}
+async function loadAlumnos() {
+  const r = await fetch("/api/alumnos?unidad=" + getUnidad()); dataCache.alumnos = await r.json(); render()
+}
+async function loadCurso(id) {
+  const r = await fetch(`/api/curso/${id}?unidad=${getUnidad()}`); return r.json()
+}
+async function loadDocente(name) {
+  const r = await fetch(`/api/docente/${encodeURIComponent(name)}?unidad=${getUnidad()}`); return r.json()
+}
+async function loadAlumno(id) {
+  const r = await fetch(`/api/alumno/${id}?unidad=${getUnidad()}`); return r.json()
+}
+
+// ── Render results list ────────────────────────
+function render() {
+  const q = document.getElementById("search").value.toLowerCase()
+  const list = document.getElementById("results")
+  list.innerHTML = ""
+  currentData = []
+
+  let items = []
+  if (mode === "curso") {
+    for (const c of dataCache.cursos) {
+      if (!q || c.nombre.toLowerCase().includes(q) || String(c.ciclo).includes(q)) {
+        items.push({ type: "curso", id: c.id, label: `${c.nombre} (Ciclo ${c.ciclo})` })
+      }
+    }
+  } else if (mode === "docente") {
+    for (const d of dataCache.docentes) {
+      if (!q || d.toLowerCase().includes(q)) {
+        items.push({ type: "docente", id: d, label: d })
+      }
+    }
+  } else {
+    for (const a of dataCache.alumnos) {
+      if (!q || a.nombre.toLowerCase().includes(q) || a.codigo.toLowerCase().includes(q)) {
+        const risk = a.min_prom < 12 ? '<span class="risk">⚠</span>' : ""
+        items.push({ type: "alumno", id: a.id, label: `${a.codigo} - ${a.nombre} ${risk}` })
+      }
+    }
+  }
+
+  currentData = items
+  if (items.length === 0) {
+    list.innerHTML = '<div class="empty">Sin resultados</div>'
+  } else {
+    for (const item of items) {
+      const div = document.createElement("div")
+      div.className = "result"
+      div.dataset.index = currentData.indexOf(item)
+      div.innerHTML = item.label
+      div.addEventListener("click", () => selectResult(div.dataset.index))
+      list.appendChild(div)
+    }
+  }
+}
+
+function selectResult(idx) {
+  idx = parseInt(idx)
+  document.querySelectorAll("#results .result").forEach(el => el.classList.remove("selected"))
+  const el = document.querySelector(`#results .result[data-index="${idx}"]`)
+  if (el) el.classList.add("selected")
+
+  const item = currentData[idx]
+  if (!item) return
+  if (item.type === "curso") showCurso(item.id)
+  else if (item.type === "docente") showDocente(item.id)
+  else showAlumno(item.id)
+}
+
+function highlightInList(type, id) {
+  for (let i = 0; i < currentData.length; i++) {
+    if (currentData[i].type === type && currentData[i].id === id) {
+      document.querySelectorAll("#results .result").forEach(el => el.classList.remove("selected"))
+      const el = document.querySelector(`#results .result[data-index="${i}"]`)
+      if (el) { el.classList.add("selected"); el.scrollIntoView({ block: "nearest" }) }
+      return
+    }
+  }
+}
+
+// ── Show detail views ──────────────────────────
+async function showCurso(id) {
+  const data = await loadCurso(id)
+  const el = document.getElementById("detail")
+  let html = `<h2>${data.nombre}</h2><div class="sub">Ciclo ${data.ciclo}</div>`
+  for (const s of data.secciones) {
+    html += `<div class="section-row">Secci&oacute;n ${s.seccion}: <a onclick="switchMode('docente','${s.profesor}')">${s.profesor}</a></div>`
+  }
+  html += `<hr><h3>Alumnos inscritos (${data.estudiantes.length})</h3>`
+  if (data.estudiantes.length) {
+    html += `<table><thead><tr><th>Nombre</th><th>C&oacute;digo</th><th>Promedio U${getUnidad()}</th></tr></thead><tbody>`
+    for (const e of data.estudiantes) {
+      const prom = e.promedio !== null ? e.promedio.toFixed(1) : "—"
+      const cls = e.promedio < 7 ? "red" : e.promedio < 12 ? "yellow" : e.promedio >= 11 ? "green" : ""
+      html += `<tr style="cursor:pointer" onclick="switchMode('alumno',${e.id})"><td>${e.nombre}</td><td>${e.codigo}</td><td>${cls ? `<span class="pill ${cls}">${prom}</span>` : prom}</td></tr>`
+    }
+    html += `</tbody></table>`
+  }
+  el.innerHTML = html
+}
+
+async function showDocente(id) {
+  const data = await loadDocente(id)
+  const el = document.getElementById("detail")
+  let html = `<h2>${data.profesor}</h2><div class="sub">Total de alumnos: ${data.total_alumnos}</div>`
+  html += `<hr><h3>Cursos asignados (${data.cursos.length})</h3>`
+  for (const c of data.cursos) {
+    html += `<div class="teacher-card" onclick="switchMode('curso',${c.id})"><div class="name">${c.nombre}</div><div class="meta">Ciclo ${c.ciclo}, Sec. ${c.seccion}</div></div>`
+  }
+  html += `<hr><h3>Todos los alumnos (${data.estudiantes.length})</h3>`
+  if (data.estudiantes.length) {
+    html += `<table><thead><tr><th>Curso</th><th>Nombre</th><th>C&oacute;digo</th></tr></thead><tbody>`
+    for (const e of data.estudiantes) {
+      html += `<tr style="cursor:pointer" onclick="switchMode('alumno',${e.id})"><td>${e.curso}</td><td>${e.nombre}</td><td>${e.codigo}</td></tr>`
+    }
+    html += `</tbody></table>`
+  }
+  el.innerHTML = html
+}
+
+async function showAlumno(id) {
+  const data = await loadAlumno(id)
+  const el = document.getElementById("detail")
+  let html = `<h2>${data.nombre}</h2><div class="sub">${data.codigo} | Ciclo ${data.ciclo}</div><hr>`
+  for (const c of data.cursos) {
+    const prom_avg = c.unidades.length ? c.unidades[c.unidades.length - 1].promedio.toFixed(1) : "—"
+    html += `<div class="course-card"><h4>${c.nombre}</h4>`
+    html += `<div class="meta">Docente: <a onclick="switchMode('docente','${c.profesor}')">${c.profesor}</a></div>`
+    html += `<div class="meta">Ciclo ${c.ciclo}, Sec. ${c.seccion} &middot; <a onclick="switchMode('curso',${c.curso_id})">[Ver curso]</a></div>`
+    html += `<table><thead><tr><th>Unidad</th><th>Actitudinal (10%)</th><th>Procedimental (30%)</th><th>Examen (50%)</th><th>Promedio</th></tr></thead><tbody>`
+    for (const u of c.unidades) {
+      const cls = u.promedio < 7 ? "red" : u.promedio < 12 ? "yellow" : u.promedio >= 11 ? "green" : ""
+      html += `<tr><td>Unidad ${u.unidad}</td><td>${u.actitudinal.toFixed(1)}</td><td>${u.procedimental.toFixed(1)}</td><td>${u.examen.toFixed(1)}</td><td>${cls ? `<span class="pill ${cls}">${u.promedio.toFixed(1)}</span>` : u.promedio.toFixed(1)}</td></tr>`
+    }
+    html += `</tbody></table></div>`
+  }
+  el.innerHTML = html
+}
+
+// ── Cross-navigation ───────────────────────────
+function switchMode(newMode, id) {
+  mode = newMode
+  document.querySelectorAll(".toggles button").forEach(b => b.classList.toggle("active", b.dataset.mode === mode))
+  document.getElementById("search").value = ""
+  document.getElementById("search").placeholder = mode === "curso" ? "Buscar curso por nombre o código..." : mode === "docente" ? "Buscar docente por nombre..." : "Buscar alumno por nombre, código..."
+  document.getElementById("unidadSel").disabled = false
+
+  if (mode === "curso") {
+    loadCursos().then(() => { highlightInList("curso", id); if (id) showCurso(id) })
+  } else if (mode === "docente") {
+    loadDocentes().then(() => { highlightInList("docente", id); if (id) showDocente(id) })
+  } else {
+    loadAlumnos().then(() => { highlightInList("alumno", id); if (id) showAlumno(id) })
+  }
+}
+
+// ── Events ─────────────────────────────────────
+document.querySelectorAll(".toggles button").forEach(btn => {
+  btn.addEventListener("click", () => {
+    mode = btn.dataset.mode
+    document.querySelectorAll(".toggles button").forEach(b => b.classList.toggle("active", b === btn))
+    document.getElementById("search").value = ""
+    document.getElementById("search").placeholder = mode === "curso" ? "Buscar curso por nombre o código..." : mode === "docente" ? "Buscar docente por nombre..." : "Buscar alumno por nombre, código..."
+    document.getElementById("detail").innerHTML = `<div class="placeholder"><div class="icon">&#128214;</div><p>Selecciona un modo y busca para comenzar.</p></div>`
+    if (mode === "curso") loadCursos()
+    else if (mode === "docente") loadDocentes()
+    else loadAlumnos()
+  })
+})
+document.getElementById("search").addEventListener("input", render)
+document.getElementById("unidadSel").addEventListener("change", () => {
+  if (mode === "curso") loadCursos()
+  else if (mode === "docente") loadDocentes()
+  else loadAlumnos()
+  document.getElementById("detail").innerHTML = `<div class="placeholder"><div class="icon">&#128214;</div><p>Cambia de unidad para actualizar.</p></div>`
+})
+
+// ── Init ────────────────────────────────────────
+loadCursos()
+</script>
+</body>
+</html>

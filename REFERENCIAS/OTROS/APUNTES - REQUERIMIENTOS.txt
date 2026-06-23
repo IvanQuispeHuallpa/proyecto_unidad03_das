@@ -1,0 +1,106 @@
+TODO EL SISTEMA ABARCA DESDE EL COMIENZO DE LA UNIDAD II DEL SEMESTRE ACTUAL 
+
+Sistema:
+- Botones para avanzar una pagina o retroceder una pagina en el historial
+- Boton para volver al menu principal
+- Boton para cerrar sesion
+- Modo oscuro
+
+Login:
+- Iniciar sesion con con correo institucional (@virtual.upt.pe o @upt.pe) y contraseña
+- Resolver un captcha
+- Verificacion por codigo que sera enviado al correo insitucional 
+
+Dashboard:
+----
+
+Modulo estudiantes: 
+- Listar un listado de estudiantes pertenecientes al ciclo semestre actual filtrado por defecto 
+por rendimiento, de bajo a mayor rendimiento, indicando el curso y el promedio que tiene en el.
+- Ver informacion academica del estudiante deseado
+- Ver informacion de los cursos que lleva el alumno
+- Ver las notas de un curso especifico por cada unidad (actitudinal, trabajos, examen)
+- Que se pueda ver en que matricula se encuentra el curso (cuantas veces llevo el curso, max. 3 matriculas)
+- Ver informacion del docente del curso que lleva el alumno (otro modulo)
+- Ver informacion de contacto del alumno (correo, whatsapp, telefono)
+
+Modulo Entrevista
+- Crear, editar, eliminar y listar entrevistas programadas
+- Ver y editar formulario de entrevista programada
+- Que haya distintos campos para colocar los datos del estudiante, pero que haya la opcion de autocompletar datos
+mediante el codigo
+- Que se pueda registrar el motivo de la entrevista (combobox - otros)
+- Que haya un campo para anotar los temas a tratar
+- Mostrar un formulario con los campos necesarios para llenar durante la entrevista
+- Durante la entrevista se pueda crear un acuerdo que se evaluara en una proxima entrevista 
+- Que se pueda seleccionar fecha de proxima entrevista para evaluar (que se conecte las entrevistas - seguimiento)
+- Que haya campos para registrar lo conversado durante la entrevista: desarrollo, 
+acuerdos (opcional: habilitar ), derivacion (opcional: habilitar)
+- Guardar formulario 
+- Que se pueda generar un reporte
+
+Modulo Justificacion
+- Puede ingresar el alumno 
+- Crear justifiacion con curso, motivo, fecha de inasistencia  y evidencias
+- Que se pueda enviar como pendiente de revision
+- La tutora deberia revisar las justificaciones y si son validas las deriva al docente
+enviandole un correo con la informacion de motivo y evidencias
+- Que tenga un historial donde se muestran todas las justificacion mas recientes
+- Añadir filtros al historial para buscar por codigo, nombre, curso
+
+Calendario
+- Que se muestre las citas pendientes en fechas futuras
+- Motrar las citas pendientes en un dia especifico
+
+
+
+Dentro del sistema
+reviso una lista de estudiantes en el cual aparece en primeros lugares los estudiantes con el rendimiento mas bajo, 
+reviso la ficha del estudiante que esta primer lugar (rendimiento mas bajo) para comprobar en que curso
+presenta problemas, en el cual aparece el nombre del profesor que dicta el curso, selecciono el profesor para 
+para ver su listado de alumnos (haciendo clic en su nombre, aparece informacion del curso que dicta y los alumnos
+matriculados), luego regreso atras, a la ficha del estudiante, donde aparece su numero, whatsapp y correo.
+Le escribo por WhatsApp para concertar una entrevista, programo la entrevista para el dia jueves 27 de Mayo, 
+decido hacer unos apuntes sobre el alumno y crear una lista checkbox de temas a tratar. Ingreso al formulario de la
+entrevista programada e ingreso el codigo del alumno (opcional) y automaticamente se llenan los campos de nombres,
+apellidos, edad y ciclo; escojo un motivo de entrevista: Bajo rendimiento academico; guardo el formulario de la
+entrevista programada. Decido generar un pdf del formulario de entrevista e imprimirlo, ya que prefiero 
+tomar apuntes a mano, este formulario impreso ya tiene los 
+datos del estudiante registrados previamente y los campos que debo llenar durante la entrevista, ahora solo espero
+el dia de la entrevista.
+
+
+
+OBSERVACIONES
+- El sistema debe avisarme que estudiante esta en riesgo
+- Deberia poder categorizar las razones o motivos por los cuales tienen bajo rendimiento
+- Revisar tiempo despues el historial del alumno, los apuntes realizados por la tutora
+
+
+- Los alumnos para justificar tienen eque enviar un correo a tutoriaepis@upt.pe
+- Adjuntar evidencia y motivo que justifique la falta, la fecha en la que falto, nombre del curso y docente del curso
+- Tiene 48 horas despues de faltar para presentar la justificacion ya no se acepta
+
+REQUSITOS FUNCIONALES
+
+Listado detallado de estudiantes:
+Forma de listado
+(Codigo, Nombres, Apellidos, Ciclo, Promedio, Curso)
+
+Formulario entrevista:
+Datos de alumno: Codigo (autocompletar), Nombres, Apellidos, DNI, Carrera, Ciclo
+Campos entrevista: 
+Temas a tratar (notas previas de la tutora , temas checkbox)
+Motivo (combobox:..., otros)
+Informe
+Acuerdos (proxima entrevista - programar)
+
+
+
+BASE DE DATOS
+- Cada alumno va a pertenecer a un ciclo (I al X)
+- Notas de 1,2,3 unidad
+- En cada unidad hay notas de actitudinal, trabajos y examen 
+
+AGREGAR DESPUES
+- Que muestre los alumnos retirados

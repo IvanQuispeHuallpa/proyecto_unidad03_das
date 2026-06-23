@@ -1,0 +1,27 @@
+@startuml C4_Container
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Container.puml
+LAYOUT_WITH_LEGEND()
+
+Person(estudiante, "Estudiante", "Alumno que justifica inasistencias.")
+Person(tutora, "Tutor/a", "Gestiona tutorías y entrevistas.")
+Person(admin, "Administrador", "Administra usuarios del sistema.")
+
+System_Boundary(sista, "SISTA") {
+    Container(web_app, "Aplicación Web", "React + Vite", "SPA para estudiantes, tutores y administradores.")
+    Container(api_sista, "API SISTA", "FastAPI", "API REST que implementa la lógica del negocio.")
+    ContainerDb(db, "Base de Datos", "PostgreSQL", "Almacena usuarios, entrevistas, justificaciones.")
+    ContainerDb(redis, "Redis", "Cache", "Cachea respuestas de la API UPT para mejorar rendimiento.")
+}
+
+System_Ext(sistema_upt, "Sistema Central UPT", "Gestiona información académica de estudiantes.")
+System_Ext(correo, "Servicio de Correo", "Provee servicios de mensajería.")
+
+Rel(estudiante, web_app, "Justifica inasistencias", "HTTPS")
+Rel(tutora, web_app, "Gestiona tutorías", "HTTPS")
+Rel(admin, web_app, "Administra usuarios", "HTTPS")
+Rel(web_app, api_sista, "Consume API REST", "JSON/HTTPS")
+Rel(api_sista, db, "Persiste datos", "asyncpg")
+Rel(api_sista, redis, "Cachea consultas", "redis-py")
+Rel(api_sista, sistema_upt, "Obtiene datos académicos", "REST/JSON")
+Rel(api_sista, correo, "Envía notificaciones", "SMTP")
+@enduml

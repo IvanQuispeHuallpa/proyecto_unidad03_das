@@ -1,0 +1,44 @@
+@startuml C4_Component_Web
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Component.puml
+LAYOUT_WITH_LEGEND()
+
+Person(tutora, "Tutor/a", "Usuario principal.")
+
+Container_Boundary(web, "Aplicación Web (React SPA)") {
+    Component(app, "App", "React", "Componente raíz. Router principal.")
+
+    Component(page_login, "Login Page", "React", "Formulario de inicio de sesión, captcha.")
+    Component(page_dash, "Dashboard Page", "React", "Resumen de estudiantes, indicadores de riesgo.")
+    Component(page_acad, "Académico Page", "React", "Listado y filtros de estudiantes, cursos, docentes.")
+    Component(page_detail, "Detalle Page", "React", "Detalle de estudiante: notas, promedio, riesgo.")
+    Component(page_entrev, "Entrevistas Page", "React", "CRUD de entrevistas, autocompletado.")
+    Component(page_justif, "Justificaciones Page", "React", "Listado y evaluación de justificaciones.")
+    Component(page_cal, "Calendario Page", "React", "Vista de calendario de entrevistas.")
+    Component(page_admin, "Admin Page", "React", "Gestión de usuarios y bitácora.")
+
+    Component(auth, "Auth Context", "React Context", "Manejo de sesión JWT.")
+    Component(api_client, "API Client", "fetch/axios", "Cliente HTTP para el backend.")
+}
+
+System_Ext(backend, "API SISTA", "FastAPI REST.")
+
+Rel(app, page_login, "Ruta /login")
+Rel(app, page_dash, "Ruta /dashboard")
+Rel(app, page_acad, "Ruta /academico")
+Rel(app, page_detail, "Ruta /estudiante/:codigo")
+Rel(app, page_entrev, "Ruta /entrevistas")
+Rel(app, page_justif, "Ruta /justificaciones")
+Rel(app, page_cal, "Ruta /calendario")
+Rel(app, page_admin, "Ruta /admin")
+
+Rel(page_login, auth, "Inicia sesión")
+Rel(page_dash, auth, "Verifica sesión")
+Rel(page_dash, api_client, "Obtiene datos")
+Rel(page_acad, api_client, "Consulta estudiantes/cursos")
+Rel(page_detail, api_client, "Obtiene detalle")
+Rel(page_entrev, api_client, "CRUD entrevistas")
+Rel(page_justif, api_client, "CRUD justificaciones")
+Rel(page_admin, api_client, "Gestiona usuarios")
+Rel(auth, api_client, "Envía credenciales")
+Rel(api_client, backend, "HTTPS", "REST/JSON")
+@enduml

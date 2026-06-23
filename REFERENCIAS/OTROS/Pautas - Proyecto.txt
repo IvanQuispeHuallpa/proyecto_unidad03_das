@@ -1,0 +1,10 @@
+Pasos para realizar proyecto
+1. SRS
+- Realizar requerimientos funcionales y no funcionales (atributos de calidad)
+
+
+
+
+PRESENTACION
+- Puros diagramas, ninguna pagina con texto
+- Si aplicamos patrones, explicar para que se usan (atributos de calidad)

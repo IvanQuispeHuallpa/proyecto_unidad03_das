@@ -1,0 +1,19 @@
+@startuml C4_Contexto
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Context.puml
+LAYOUT_WITH_LEGEND()
+
+Person(estudiante, "Estudiante", "Alumno que justifica inasistencias y consulta su estado académico.")
+Person(tutora, "Tutor/a", "Gestiona tutorías, registra entrevistas y evalúa justificaciones.")
+Person(admin, "Administrador", "Gestiona usuarios del sistema y revisa la bitácora de actividades.")
+
+System(sista, "SISTA", "Sistema de tutoría académica para el seguimiento de estudiantes.")
+
+System_Ext(sistema_upt, "Sistema Central UPT", "Provee datos académicos de estudiantes, cursos y docentes.")
+System_Ext(correo, "Servicio de Correo", "Envía notificaciones por correo electrónico.")
+
+Rel(estudiante, sista, "Justifica inasistencias en")
+Rel(tutora, sista, "Gestiona tutorías en")
+Rel(admin, sista, "Administra usuarios en")
+Rel(sista, sistema_upt, "Consulta datos académicos")
+Rel(sista, correo, "Envía notificaciones")
+@enduml
