@@ -1,0 +1,41 @@
+@startuml
+skinparam packageBorderColor #1A3A5C
+skinparam packageFontColor #FFFFFF
+skinparam packageBackgroundColor #2B6B9C
+skinparam arrowColor #1A3A5C
+
+package "Presentación" as P {
+  [Pages]
+  [Components]
+  [Contextos]
+}
+
+package "Negocio" as N {
+  [Controllers]
+  [Services]
+  [DTOs]
+}
+
+package "Datos" as D {
+  [Repositories]
+  [Models]
+}
+
+package "Infraestructura" as I {
+  [Clients]
+  [Cache]
+  [Email]
+}
+
+package "Seguridad" as S {
+  [Auth]
+  [RBAC]
+  [2FA]
+}
+
+P --> N : HTTP/REST
+N --> D : Repository Pattern
+N --> I : Adapter Pattern
+N --> S : JWT/Middleware
+
+@enduml

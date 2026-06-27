@@ -1,0 +1,103 @@
+@startuml
+skinparam entityBorderColor #1A3A5C
+skinparam entityFontColor #1A3A5C
+skinparam entityBackgroundColor #EAF1F9
+skinparam entityHeaderBackgroundColor #2B6B9C
+skinparam entityHeaderFontColor #FFFFFF
+
+entity "usuarios" {
+  * id : INT <<PK>>
+  --
+  * email : VARCHAR(100) <<UNIQUE>>
+  * password : VARCHAR(255)
+  * nombre : VARCHAR(100)
+  * rol : VARCHAR(20)
+  * created_at : TIMESTAMP
+}
+
+entity "historial_sesiones" {
+  * id : INT <<PK>>
+  --
+  * usuario_id : INT <<FK>>
+  * token_jwt : VARCHAR(500)
+  * inicio : TIMESTAMP
+  * fin : TIMESTAMP
+}
+
+entity "entrevistas" {
+  * id : INT <<PK>>
+  --
+  * tutor_id : INT <<FK>>
+  * estudiante_codigo : VARCHAR(20)
+  * fecha : TIMESTAMP
+  * motivo : TEXT
+  * temas : TEXT
+  * informe : TEXT
+  * acuerdos : TEXT
+  * created_at : TIMESTAMP
+}
+
+entity "justificaciones" {
+  * id : INT <<PK>>
+  --
+  * tutor_id : INT <<FK>>
+  * estudiante_codigo : VARCHAR(20)
+  * curso_id : INT
+  * motivo : TEXT
+  * evidencias : TEXT
+  * estado : VARCHAR(20)
+  * fecha_creacion : TIMESTAMP
+}
+
+entity "estudiantes" {
+  * id : INT <<PK>>
+  --
+  * nombre : VARCHAR(100)
+  * codigo : VARCHAR(20) <<UNIQUE>>
+  * ciclo : INT
+  * email : VARCHAR(100)
+  * telefono : VARCHAR(20)
+}
+
+entity "cursos" {
+  * id : INT <<PK>>
+  --
+  * nombre : VARCHAR(100)
+  * ciclo : INT
+}
+
+entity "secciones" {
+  * id : INT <<PK>>
+  --
+  * curso_id : INT <<FK>>
+  * seccion : VARCHAR(10)
+  * profesor : VARCHAR(100)
+}
+
+entity "notas" {
+  * id : INT <<PK>>
+  --
+  * estudiante_id : INT <<FK>>
+  * seccion_id : INT <<FK>>
+}
+
+entity "unidades" {
+  * id : INT <<PK>>
+  --
+  * nota_id : INT <<FK>>
+  * unidad : INT
+  * actitudinal : DECIMAL
+  * procedimental : DECIMAL
+  * examen : DECIMAL
+  * promedio : DECIMAL
+}
+
+usuarios ||--o{ historial_sesiones
+usuarios ||--o{ entrevistas
+usuarios ||--o{ justificaciones
+cursos ||--o{ secciones
+secciones ||--o{ notas
+estudiantes ||--o{ notas
+notas ||--o{ unidades
+
+@enduml

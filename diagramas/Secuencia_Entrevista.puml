@@ -1,0 +1,42 @@
+@startuml
+skinparam sequenceArrowColor #1A3A5C
+skinparam sequenceActorBorderColor #1A3A5C
+skinparam sequenceActorFontColor #1A3A5C
+skinparam sequenceLifeLineBorderColor #2B6B9C
+skinparam sequenceLifeLineBackgroundColor #EAF1F9
+
+actor "Tutor/a" as Tutor
+participant "UI Entrevistas" as UI
+participant "Entrevista Controller" as Ctrl
+participant "Estudiante Service" as EstSvc
+participant "Entrevista Repository" as Repo
+database "PostgreSQL" as DB
+
+Tutor -> UI: Ingresa al módulo de entrevistas
+UI -> Ctrl: listarEntrevistas(tutorId)
+Ctrl -> Repo: findByTutorId(tutorId)
+Repo --> DB: SELECT
+DB --> Repo: resultados
+Repo --> Ctrl: lista_entrevistas
+Ctrl --> UI: entrevistas_programadas
+UI -> Tutor: Muestra listado
+
+Tutor -> UI: Selecciona "Nueva entrevista"
+UI -> Ctrl: crearEntrevista()
+Ctrl --> UI: formulario_vacio
+Tutor -> UI: Ingresa código de estudiante
+UI -> Ctrl: buscarEstudiante(codigo)
+Ctrl -> EstSvc: getEstudiante(codigo)
+EstSvc --> Ctrl: datos_estudiante
+Ctrl --> UI: autocompletar(nombre, ciclo, carrera)
+Tutor -> UI: Registra motivo, temas, apuntes
+Tutor -> UI: Guarda entrevista
+UI -> Ctrl: guardarEntrevista(datos)
+Ctrl -> Repo: save(entrevista)
+Repo --> DB: INSERT
+DB --> Repo: OK
+Repo --> Ctrl: entrevista_creada
+Ctrl --> UI: confirmación
+UI -> Tutor: Entrevista registrada exitosamente
+
+@enduml

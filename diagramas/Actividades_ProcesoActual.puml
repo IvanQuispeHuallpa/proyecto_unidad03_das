@@ -1,0 +1,19 @@
+@startuml
+skinparam activityBorderColor #1A3A5C
+skinparam activityFontColor #1A3A5C
+skinparam activityBackgroundColor #EAF1F9
+skinparam arrowColor #1A3A5C
+
+start
+:Estudiante tiene problema académico;
+:Estudiante busca a su tutor/a;
+:Coordinan reunión por WhatsApp/correo;
+:Reunión presencial en oficina;
+:Tutor/a toma notas en papel;
+:Tutor/a busca notas del estudiante en sistema UPT;
+: Tutor/a revisa actas impresas;
+:Tutor/a redacta informe manual;
+:Informe se archiva en carpeta física;
+:No hay registro digital del seguimiento;
+stop
+@enduml

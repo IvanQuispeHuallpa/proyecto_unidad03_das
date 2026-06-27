@@ -1,0 +1,34 @@
+@startuml
+skinparam sequenceArrowColor #1A3A5C
+skinparam sequenceActorBorderColor #1A3A5C
+skinparam sequenceActorFontColor #1A3A5C
+skinparam sequenceLifeLineBorderColor #2B6B9C
+skinparam sequenceLifeLineBackgroundColor #EAF1F9
+
+actor "Tutor/a" as Tutor
+participant "UI Académico" as UI
+participant "Academico Controller" as Ctrl
+participant "Cache (Redis)" as Cache
+participant "API UPT" as UPT
+database "BD Local" as DB
+
+Tutor -> UI: Selecciona filtros (ciclo, curso)
+UI -> Ctrl: consultarEstudiantes(ciclo, curso)
+Ctrl -> Cache: get(estudiantes:{ciclo}:{curso})
+Cache --> Ctrl: miss
+Ctrl -> UPT: getEstudiantes(ciclo, curso)
+UPT --> Ctrl: datos_estudiantes
+Ctrl -> Cache: set(estudiantes:{ciclo}:{curso}, datos, TTL=5min)
+Ctrl -> Ctrl: ordenarPorRendimiento()
+Ctrl --> UI: lista_estudiantes
+UI -> Tutor: Muestra tabla (ordenado menor a mayor)
+Tutor -> UI: Selecciona un estudiante
+UI -> Ctrl: consultarDetalle(estudianteId)
+Ctrl -> Cache: get(notas:{estudianteId})
+Cache --> Ctrl: miss
+Ctrl -> UPT: getNotas(estudianteId)
+UPT --> Ctrl: notas + cursos
+Ctrl -> Cache: set(notas:{estudianteId}, datos, TTL=2min)
+Ctrl --> UI: detalle_estudiante
+UI -> Tutor: Muestra perfil, notas, contacto, docente
+@enduml

@@ -1,0 +1,101 @@
+@startuml
+skinparam classBorderColor #1A3A5C
+skinparam classFontColor #1A3A5C
+skinparam classBackgroundColor #EAF1F9
+skinparam classHeaderBackgroundColor #2B6B9C
+skinparam classHeaderFontColor #FFFFFF
+
+class Usuario {
+  - id: int
+  - email: string
+  - password: string
+  - nombre: string
+  - rol: string
+  - created_at: datetime
+  + login(): bool
+  + cambiarPassword(): void
+}
+
+class Estudiante {
+  - id: int
+  - nombre: string
+  - codigo: string
+  - ciclo: int
+  - email: string
+  - telefono: string
+  + consultarNotas(): List<Nota>
+  + crearJustificacion(): Justificacion
+}
+
+class Curso {
+  - id: int
+  - nombre: string
+  - ciclo: int
+  + obtenerSecciones(): List<Seccion>
+  + obtenerDocentes(): List<String>
+}
+
+class Seccion {
+  - id: int
+  - seccion: string
+  - profesor: string
+  - curso_id: int
+  + obtenerEstudiantes(): List<Estudiante>
+}
+
+class Nota {
+  - id: int
+  - estudiante_id: int
+  - seccion_id: int
+  + calcularPromedio(): float
+}
+
+class Unidad {
+  - id: int
+  - nota_id: int
+  - unidad: int
+  - actitudinal: float
+  - procedimental: float
+  - examen: float
+  - promedio: float
+  + calcularPromedio(): float
+}
+
+class Entrevista {
+  - id: int
+  - tutor_id: int
+  - estudiante_codigo: string
+  - fecha: datetime
+  - motivo: string
+  - temas: string
+  - informe: string
+  - acuerdos: string
+  - created_at: datetime
+  + generarPDF(): File
+  + derivar(): void
+}
+
+class Justificacion {
+  - id: int
+  - tutor_id: int
+  - estudiante_codigo: string
+  - curso_id: int
+  - motivo: string
+  - evidencias: string
+  - estado: string
+  - fecha_creacion: datetime
+  + evaluar(estado): void
+  + notificarDocente(): void
+}
+
+Usuario <|-- Estudiante
+Usuario <|-- Tutor
+Estudiante "1" -- "N" Nota : tiene
+Curso "1" -- "N" Seccion : tiene
+Seccion "1" -- "N" Nota : agrupa
+Nota "1" -- "N" Unidad : desglosa
+Usuario "1" -- "N" Entrevista : realiza
+Estudiante "1" -- "N" Justificacion : envía
+Usuario "1" -- "N" Justificacion : evalúa
+
+@enduml

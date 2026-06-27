@@ -1,0 +1,37 @@
+@startuml
+skinparam activityBorderColor #1A3A5C
+skinparam activityFontColor #1A3A5C
+skinparam activityBackgroundColor #EAF1F9
+skinparam arrowColor #1A3A5C
+
+start
+:Estudiante tiene problema académico;
+:Estudiante agenda cita en SISTA;
+:Tutor/a accede a SISTA;
+:Revisa dashboard con riesgos académicos;
+:Identifica estudiantes con bajo rendimiento;
+:Prepara entrevista con checklist SISTA;
+if (¿Entrevista programada?) then (sí)
+  :Realiza entrevista virtual/presencial;
+  :Registra informe en SISTA;
+  :Genera PDF automático;
+  if (¿Requiere derivación?) then (sí)
+    :Deriva a psicólogo/trabajador social;
+    :SISTA notifica al destinatario;
+  else (no)
+  endif
+  :Registra acuerdos de seguimiento;
+else (no)
+  :Estudiante justifica inasistencia;
+  :Envía justificación con evidencias;
+  :Tutor/a revisa y evalúa;
+  if (¿Aceptada?) then (sí)
+    :SISTA notifica al docente vía email;
+  else (no)
+    :Tutor/a registra motivo de rechazo;
+  endif
+endif
+:SISTA actualiza bitácora;
+:Tutor/a da seguimiento continuo;
+stop
+@enduml

@@ -1,0 +1,36 @@
+@startuml
+left to right direction
+skinparam packageBorderColor #1A3A5C
+skinparam actorBorderColor #1A3A5C
+skinparam actorFontColor #1A3A5C
+skinparam usecaseBorderColor #2B6B9C
+skinparam usecaseFontColor #1A3A5C
+skinparam usecaseBackgroundColor #EAF1F9
+
+actor "Tutor/a" as Tutor
+actor "Estudiante" as Student
+actor "Administrador" as Admin
+
+rectangle "SISTA" {
+  usecase "CU-01\nIniciar sesión" as UC01
+  usecase "CU-02\nConsultar información\nacadémica" as UC02
+  usecase "CU-03\nGestionar entrevistas" as UC03
+  usecase "CU-04\nJustificar inasistencia" as UC04
+  usecase "CU-05\nEvaluar justificaciones\nde inasistencias" as UC05
+  usecase "CU-06\nConsultar calendario\nde entrevistas" as UC06
+  usecase "CU-07\nGestionar usuarios\ndel sistema" as UC07
+  usecase "CU-08\nVisualizar bitácora\ndel sistema" as UC08
+}
+
+Tutor --> UC01
+Tutor --> UC02
+Tutor --> UC03
+Tutor --> UC05
+Tutor --> UC06
+Student --> UC01
+Student --> UC04
+Admin --> UC01
+Admin --> UC07
+Admin --> UC08
+UC05 ..> UC04 : <<include>>
+@enduml

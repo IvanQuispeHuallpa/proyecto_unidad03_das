@@ -1,0 +1,34 @@
+@startuml
+skinparam sequenceArrowColor #1A3A5C
+skinparam sequenceActorBorderColor #1A3A5C
+skinparam sequenceActorFontColor #1A3A5C
+skinparam sequenceLifeLineBorderColor #2B6B9C
+skinparam sequenceLifeLineBackgroundColor #EAF1F9
+
+actor "Tutor/a" as Tutor
+participant "Login Form" as UI
+participant "Auth Controller" as Auth
+participant "CAPTCHA" as Captcha
+participant "2FA Service" as TFA
+database "BD Usuarios" as DB
+
+Tutor -> UI: Ingresa correo y contraseña
+Tutor -> UI: Resuelve CAPTCHA
+Tutor -> UI: Presiona "Ingresar"
+UI -> Auth: validarCredenciales(email, pass, captcha)
+Auth -> Captcha: verificarRespuesta(captcha)
+Captcha --> Auth: válido
+Auth -> DB: buscarUsuario(email)
+DB --> Auth: usuario(rol, hash)
+Auth -> Auth: verificarPassword(hash)
+Auth -> TFA: enviarCodigo(email)
+TFA --> Auth: código enviado
+Auth --> UI: solicitarCódigo2FA
+UI -> Tutor: Ingrese código de 6 dígitos
+Tutor -> UI: Ingresa código
+UI -> Auth: verificarCodigo(email, codigo)
+Auth -> TFA: validarCodigo(email, codigo)
+TFA --> Auth: válido
+Auth --> UI: sesionActiva(token)
+UI -> Tutor: Panel principal
+@enduml

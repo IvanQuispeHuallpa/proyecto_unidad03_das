@@ -1,0 +1,60 @@
+@startuml
+skinparam nodeBorderColor #1A3A5C
+skinparam nodeFontColor #1A3A5C
+skinparam nodeBackgroundColor #EAF1F9
+skinparam databaseBorderColor #2B6B9C
+skinparam databaseFontColor #FFFFFF
+skinparam databaseBackgroundColor #2B6B9C
+
+node "Servidor SISTA" as Server {
+  node "Docker Compose" as Docker {
+    node "Contenedor 1: Frontend" as FE {
+      [Nginx + React SPA]
+    }
+    node "Contenedor 2: Backend" as BE {
+      [FastAPI Server]
+      [Puerto 8000]
+    }
+    node "Contenedor 3: PostgreSQL" as DB {
+      database "SISTA DB" {
+        [usuarios]
+        [entrevistas]
+        [justificaciones]
+      }
+    }
+    node "Contenedor 4: Redis" as RC {
+      database "Cache" {
+        [datos_academicos]
+        [sesiones]
+      }
+    }
+  }
+}
+
+node "Red UPT" as UPTNet {
+  node "Servidor UPT" as UPT {
+    [API REST Universitaria]
+    [Base de Datos UPT]
+  }
+}
+
+node "Internet" as Net {
+  node "Servicio Email" as Email {
+    [SendGrid / SES]
+  }
+}
+
+node "PC Tutor/a" as TutorPC
+node "PC Estudiante" as StudentPC
+node "PC Admin" as AdminPC
+
+TutorPC --> FE : HTTPS
+StudentPC --> FE : HTTPS
+AdminPC --> FE : HTTPS
+FE --> BE : HTTP (internal)
+BE --> DB : PostgreSQL (5432)
+BE --> RC : Redis (6379)
+BE --> UPT : HTTPS (API externa)
+BE --> Email : HTTPS (API email)
+
+@enduml

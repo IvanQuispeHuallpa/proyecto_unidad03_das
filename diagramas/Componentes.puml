@@ -1,0 +1,75 @@
+@startuml
+skinparam componentBorderColor #1A3A5C
+skinparam componentFontColor #1A3A5C
+skinparam componentBackgroundColor #EAF1F9
+skinparam arrowColor #1A3A5C
+
+package "Frontend (React + Vite)" {
+  [Login Page]
+  [Dashboard]
+  [Academico Module]
+  [Entrevistas Module]
+  [Justificaciones Module]
+  [Admin Module]
+}
+
+package "Backend (FastAPI)" {
+  [Auth Controller] as AuthC
+  [Academico Controller] as AcadC
+  [Entrevista Controller] as EntC
+  [Justificacion Controller] as JustC
+  [Admin Controller] as AdminC
+
+  package "Services" {
+    [Auth Service]
+    [Academico Service]
+    [Entrevista Service]
+    [Justificacion Service]
+    [Email Service]
+  }
+
+  package "Repositories" {
+    [Usuario Repo]
+    [Entrevista Repo]
+    [Justificacion Repo]
+  }
+
+  package "Clients" {
+    [University API Client]
+    [Redis Cache Client]
+  }
+}
+
+database "PostgreSQL" as PG
+database "Redis" as Redis
+node "Sistema UPT" as UPT
+node "Servicio Email" as SMTP
+
+[Login Page] --> [Auth Controller]
+[Dashboard] --> [Academico Controller]
+[Academico Module] --> [Academico Controller]
+[Entrevistas Module] --> [Entrevista Controller]
+[Justificaciones Module] --> [Justificacion Controller]
+[Admin Module] --> [Admin Controller]
+
+[Auth Controller] --> [Auth Service]
+[Academico Controller] --> [Academico Service]
+[Entrevista Controller] --> [Entrevista Service]
+[Justificacion Controller] --> [Justificacion Service]
+[Admin Controller] --> [Auth Service]
+
+[Auth Service] --> [Usuario Repo]
+[Academico Service] --> [University API Client]
+[Academico Service] --> [Redis Cache Client]
+[Entrevista Service] --> [Entrevista Repo]
+[Justificacion Service] --> [Justificacion Repo]
+[Email Service] --> [Justificacion Service]
+
+[Usuario Repo] --> PG
+[Entrevista Repo] --> PG
+[Justificacion Repo] --> PG
+[Redis Cache Client] --> Redis
+[University API Client] --> UPT
+[Email Service] --> SMTP
+
+@enduml
